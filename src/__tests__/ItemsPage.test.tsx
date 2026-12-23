@@ -21,42 +21,6 @@ const renderPage = () =>
 describe('ItemsPage', () => {
   beforeEach(() => {
     localStorage.clear()
-
-      it('visar ett begripligt fel när servern svarar med HTML i stället för JSON', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn().mockResolvedValue({
-        ok: false,
-        status: 500,
-        json: async () => {
-          throw new SyntaxError("Unexpected token '<', \"<!DOCTYPE \"... is not valid JSON")
-        },
-      }),
-    )
-
-    renderPage()
-
-    expect(
-      await screen.findByText('Kunde inte hämta packlistan: Servern svarade med fel (500)'),
-    ).toBeInTheDocument()
-  })
-
-  it('visar ett fel även när felsvaret saknar message', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn().mockResolvedValue({
-        ok: false,
-        status: 503,
-        json: async () => ({}),
-      }),
-    )
-
-    renderPage()
-
-    expect(
-      await screen.findByText('Kunde inte hämta packlistan: Servern svarade med fel (503)'),
-    ).toBeInTheDocument()
-  })
   })
 
   afterEach(() => {
@@ -96,6 +60,42 @@ describe('ItemsPage', () => {
 
     expect(
       await screen.findByText('Kunde inte hämta packlistan: Serverfel'),
+    ).toBeInTheDocument()
+  })
+
+  it('visar ett begripligt fel när servern svarar med HTML i stället för JSON', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: false,
+        status: 500,
+        json: async () => {
+          throw new SyntaxError("Unexpected token '<', \"<!DOCTYPE \"... is not valid JSON")
+        },
+      }),
+    )
+
+    renderPage()
+
+    expect(
+      await screen.findByText('Kunde inte hämta packlistan: Servern svarade med fel (500)'),
+    ).toBeInTheDocument()
+  })
+
+  it('visar ett fel även när felsvaret saknar message', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: false,
+        status: 503,
+        json: async () => ({}),
+      }),
+    )
+
+    renderPage()
+
+    expect(
+      await screen.findByText('Kunde inte hämta packlistan: Servern svarade med fel (503)'),
     ).toBeInTheDocument()
   })
 })
