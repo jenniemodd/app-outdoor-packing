@@ -23,15 +23,18 @@ const useItems = (status: string) => {
           ? `${API_URL}?status=${encodeURIComponent(status)}`
           : API_URL
 
-        const response = await fetch(url)
-        const data = await response.json()
+               const response = await fetch(url)
 
         if (!response.ok) {
-          setError(data.message)
+          // Felsvaret kan sakna JSON eller message, så vi har en reservtext
+          const data = await response.json().catch(() => null)
+          setError(data?.message || `Servern svarade med fel (${response.status})`)
           return
         }
 
+        const data = await response.json()
         setItems(data)
+        
       } catch (error) {
         setError(error instanceof Error ? error.message : 'Okänt fel')
       } finally {
