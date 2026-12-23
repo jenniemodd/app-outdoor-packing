@@ -13,15 +13,21 @@ const useItem = (id: string | undefined) => {
       setIsLoading(true)
       setError('')
       try {
-        const response = await fetch(`${API_URL}/${id}`)
-        const data = await response.json()
+            const response = await fetch(`${API_URL}/${id}`)
 
         if (!response.ok) {
-          setError(response.status === 404 ? 'Prylen hittades inte' : data.message)
+          const data = await response.json().catch(() => null)
+          setError(
+            response.status === 404
+              ? 'Prylen hittades inte'
+              : data?.message || `Servern svarade med fel (${response.status})`,
+          )
           return
         }
 
+        const data = await response.json()
         setItem(data)
+        
       } catch (error) {
         setError(error instanceof Error ? error.message : 'Okänt fel')
       } finally {
